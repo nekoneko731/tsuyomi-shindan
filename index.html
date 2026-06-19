@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>これからの私を知る 強み診断</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      color: #333;
+    }
+
+    body {
+      background: linear-gradient(180deg, #f6d5e4 0%, #d6eafd 100%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 12px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen {
+      width: 100%;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      margin: 0 0 7px;
+      font-size: clamp(24px, 6.6vw, 31px);
+      line-height: 1.28;
+      color: #c94f83;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #555;
+    }
+
+    .progress-wrap {
+      margin: 9px 0 11px;
+    }
+
+    .progress-text {
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: #8f5fc0;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, #e57fa8, #b384e5);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 22px;
+      padding: 16px 14px 16px;
+      box-shadow: 0 10px 28px rgba(150, 120, 150, 0.2);
+      border: 2px solid rgba(255, 204, 226, 0.8);
+    }
+
+    .question-number {
+      text-align: center;
+      font-size: 14px;
+      color: #c94f83;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .question-title {
+      text-align: center;
+      font-size: 20px;
+      line-height: 1.42;
+      font-weight: 800;
+      color: #333;
+      margin-bottom: 13px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .option {
+      width: 100%;
+      min-height: 50px;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 700;
+      color: #333;
+      transition: 0.18s ease;
+      user-select: none;
+    }
+
+    .option:active {
+      transform: scale(0.98);
+    }
+
+    .option.selected {
+      border-color: #c94f83;
+      box-shadow: 0 0 0 4px rgba(201, 79, 131, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .pastel-yellow {
+      background: #ffefad;
+    }
+
+    .pastel-blue {
+      background: #cde7ff;
+    }
+
+    .pastel-green {
+      background: #ccebd5;
+    }
+
+    .pastel-purple {
+      background: #e5d3ff;
+    }
+
+    .pastel-pink {
+      background: #ffcfe3;
+    }
+
+    .button-area {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(135deg, #e57fa8, #b384e5);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(160, 100, 160, 0.28);
+      transition: 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .back-button {
+      background: rgba(255, 255, 255, 0.9);
+      color: #c94f83;
+      border: 2px solid #e993bb;
+      box-shadow: none;
+      max-width: 96px;
+    }
+
+    .result {
+      display: none;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 24px;
+      padding: 18px 14px;
+      box-shadow: 0 10px 30px rgba(150, 120, 150, 0.22);
+      border: 2px solid #f3a8c8;
+    }
+
+    .result h2 {
+      text-align: center;
+      font-size: 25px;
+      color: #c94f83;
+      margin: 0 0 8px;
+      line-height: 1.3;
+    }
+
+    .result-type {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #8156c4;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+
+    .result-box {
+      background: #eef7ff;
+      border: 2px solid #acd6ff;
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .result-box h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      color: #c94f83;
+      line-height: 1.35;
+    }
+
+    .result-box p {
+      margin: 0;
+    }
+
+    .note {
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #ffeaf3;
+      color: #555;
+      font-size: 14px;
+      line-height: 1.55;
+      border: 1px solid #ffd0e3;
+    }
+
+    .guide-box {
+      background: #fff6fb;
+      border: 2px solid #ee8eb8;
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      font-size: 15.5px;
+      line-height: 1.6;
+    }
+
+    .guide-box h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      color: #c94f83;
+      line-height: 1.35;
+    }
+
+    .guide-box p {
+      margin: 0;
+    }
+
+    .restart {
+      margin-top: 4px;
+      background: #fff;
+      color: #c94f83;
+      border: 2px solid #e993bb;
+      box-shadow: none;
+      font-size: 16px;
+    }
+
+    @media (max-height: 720px) {
+      .app {
+        justify-content: flex-start;
+        padding-top: 8px;
+      }
+
+      .header {
+        margin-bottom: 8px;
+      }
+
+      .header h1 {
+        font-size: 23px;
+      }
+
+      .header p {
+        font-size: 12.8px;
+        line-height: 1.45;
+      }
+
+      .card {
+        padding: 14px 12px;
+      }
+
+      .question-title {
+        font-size: 18.5px;
+        margin-bottom: 10px;
+      }
+
+      .option {
+        min-height: 47px;
+        font-size: 15px;
+        padding: 8px;
+      }
+
+      .button-area {
+        margin-top: 10px;
+      }
+
+      button {
+        padding: 11px 13px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        max-width: 620px;
+      }
+
+      .card {
+        padding: 22px 28px;
+      }
+
+      .header h1 {
+        font-size: 31px;
+      }
+
+      .header p {
+        font-size: 14px;
+      }
+
+      .option:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(120, 100, 120, 0.12);
+      }
+
+      .result {
+        padding: 24px 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <div id="quizScreen" class="screen">
+      <div class="header">
+        <h1>これからの私を知る<br>強み診断 ✨</h1>
+        <p>
+          今のあなたにある強みと、<br>
+          これから大切にしたいことを<br>
+          楽しく診断します。
+        </p>
+      </div>
+
+      <div class="progress-wrap">
+        <div id="progressText" class="progress-text">1/5</div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="questionNumber" class="question-number">Q1</div>
+        <div id="questionTitle" class="question-title"></div>
+        <div id="options" class="options"></div>
+
+        <div class="button-area">
+          <button id="backButton" class="back-button" type="button">戻る</button>
+          <button id="nextButton" type="button" disabled>次へ</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultScreen" class="result">
+      <h2>🌿 診断結果 🌿</h2>
+      <div id="resultType" class="result-type"></div>
+
+      <div class="result-box">
+        <h3>💗 あなたの強み</h3>
+        <p id="resultStrength"></p>
+      </div>
+
+      <div class="result-box">
+        <h3>🌱 大切にしたいこと</h3>
+        <p id="resultAdvice"></p>
+      </div>
+
+      <div class="result-box">
+        <h3>✨ 活かせること</h3>
+        <p id="resultAction"></p>
+      </div>
+
+      <div class="note">
+        この診断は、今のあなたが大切にしたいテーマを楽しく知るためのものです。
+      </div>
+
+      <div class="guide-box">
+        <h3>🕊️ もっと詳しく知りたい方へ</h3>
+        <p>
+          あなたの手相から、今の流れや仕事運・お金との向き合い方などを、個別鑑定でていねいに見ていきます。
+        </p>
+      </div>
+
+      <button class="restart" type="button" onclick="restartQuiz()">もう一度診断する</button>
+    </div>
+
+  </div>
+
+  <script>
+    const questions = [
+      {
+        title: "今のあなたが<br>一番気になることは？",
+        options: [
+          { text: "これからの働き方", type: "A", color: "pastel-yellow" },
+          { text: "お金との向き合い方", type: "B", color: "pastel-blue" },
+          { text: "人との関わり方", type: "C", color: "pastel-green" },
+          { text: "自分の強み", type: "D", color: "pastel-purple" },
+          { text: "人生の方向性", type: "E", color: "pastel-pink" }
+        ]
+      },
+      {
+        title: "人からよく言われる言葉に<br>近いものは？",
+        options: [
+          { text: "しっかりしている", type: "A", color: "pastel-blue" },
+          { text: "優しい", type: "C", color: "pastel-pink" },
+          { text: "器用・センスがある", type: "D", color: "pastel-yellow" },
+          { text: "現実的", type: "B", color: "pastel-green" },
+          { text: "個性的", type: "E", color: "pastel-purple" }
+        ]
+      },
+      {
+        title: "これから増やして<br>いきたいものは？",
+        options: [
+          { text: "収入や安心感", type: "B", color: "pastel-green" },
+          { text: "自信", type: "D", color: "pastel-yellow" },
+          { text: "信頼できる人とのつながり", type: "C", color: "pastel-pink" },
+          { text: "自分に合った仕事", type: "A", color: "pastel-blue" },
+          { text: "自由な時間", type: "E", color: "pastel-purple" }
+        ]
+      },
+      {
+        title: "今のあなたに近い<br>気持ちは？",
+        options: [
+          { text: "誰かの役に立ちたい", type: "C", color: "pastel-pink" },
+          { text: "自分らしく進みたい", type: "E", color: "pastel-purple" },
+          { text: "もう一度、仕事を整えたい", type: "A", color: "pastel-blue" },
+          { text: "好きなことを形にしたい", type: "D", color: "pastel-yellow" },
+          { text: "暮らしを安定させたい", type: "B", color: "pastel-green" }
+        ]
+      },
+      {
+        title: "惹かれる言葉を<br>ひとつ選ぶなら？",
+        options: [
+          { text: "信頼", type: "A", color: "pastel-blue" },
+          { text: "安定", type: "B", color: "pastel-green" },
+          { text: "ご縁", type: "C", color: "pastel-pink" },
+          { text: "才能", type: "D", color: "pastel-yellow" },
+          { text: "自由", type: "E", color: "pastel-purple" }
+        ]
+      }
+    ];
+
+    const results = {
+      A: {
+        type: "人に頼られる<br>まとめ役タイプ",
+        strength:
+          "周りをよく見て、物事を整える力があります。責任感があり、人から頼られる場面も多いタイプです。人が困っている時に自然と手を差し伸べたり、全体の流れを見て動けるところが大きな強みです。",
+        advice:
+          "これからは、全部をひとりで抱えるより、自分の役割を選ぶことが大切です。得意なことに力を注ぐほど、仕事や人間関係の流れが整いやすくなります。",
+        action:
+          "人を支える力やまとめる力は、仕事・地域・家族の中でも活かせます。頼まれたことを何でも引き受けるのではなく、自分が心地よく力を出せる場所を選んでいきましょう。"
+      },
+      B: {
+        type: "コツコツ育てる<br>安定タイプ",
+        strength:
+          "目の前のことを丁寧に積み重ねる力があります。派手さよりも、信頼や実績を少しずつ育てていけるタイプです。続ける力があるので、時間をかけて形にすることに向いています。",
+        advice:
+          "これからは、安心できる土台を整えることが大切です。無理に急がず、自分のペースで続けられる形を作ると、暮らしやお金の流れも安定しやすくなります。",
+        action:
+          "すぐに大きな変化を起こすより、小さく続けられることを決めると強みが出ます。家計・仕事・生活リズムなど、整えたい場所をひとつ選ぶと動きやすくなります。"
+      },
+      C: {
+        type: "ご縁から運が広がる<br>つながりタイプ",
+        strength:
+          "人とのつながりの中で力を発揮しやすいタイプです。自然な気遣いやあたたかさが、人の安心につながります。人に恵まれることで、新しい流れが生まれやすいところも強みです。",
+        advice:
+          "これからは、信頼できる人とのご縁を大切にすることが開運の鍵です。ひとりで頑張りすぎず、人の力を借りることで、仕事や暮らしの流れが広がりやすくなります。",
+        action:
+          "会いたい人に連絡する、気になる場所へ出かける、誰かに相談してみるなど、人との接点を少し増やしてみましょう。そこから次のきっかけが生まれやすくなります。"
+      },
+      D: {
+        type: "好きなことを形にする<br>才能タイプ",
+        strength:
+          "自分の好きなことや感覚を形にする力があります。人とは少し違う視点や工夫が、あなたらしい魅力になります。好きなことを続ける中で、才能が育ちやすいタイプです。",
+        advice:
+          "これからは、好きなことを小さく形にしていくことが大切です。完璧に整ってからではなく、できることから出していくと、評価や喜びにつながりやすくなります。",
+        action:
+          "作品・言葉・サービス・発信など、今あるものを小さく外に出してみましょう。誰かに見てもらうことで、自分では気づかなかった強みが見えてくることがあります。"
+      },
+      E: {
+        type: "自分らしく道を切り開く<br>自由タイプ",
+        strength:
+          "変化を恐れず、自分に合う道を探していけるタイプです。これまでの経験も、これからの選択に活かせる力になります。人と同じ形より、自分らしいやり方で力を発揮しやすい人です。",
+        advice:
+          "これからは、人と比べるより、自分に合う形を選ぶことが大切です。自分の本音に沿って動くことで、これからの方向性が見えやすくなります。",
+        action:
+          "まずは、違和感のあることを減らし、心が軽くなる選択を増やしてみましょう。小さな選択を重ねることで、自分らしい道が少しずつはっきりしていきます。"
+      }
+    };
+
+    let currentQuestion = 0;
+    const answers = [];
+
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionTitle = document.getElementById("questionTitle");
+    const optionsBox = document.getElementById("options");
+    const nextButton = document.getElementById("nextButton");
+    const backButton = document.getElementById("backButton");
+
+    function renderQuestion() {
+      const question = questions[currentQuestion];
+
+      progressText.textContent = `${currentQuestion + 1}/5`;
+      progressFill.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+      questionNumber.textContent = `Q${currentQuestion + 1}`;
+      questionTitle.innerHTML = question.title;
+      optionsBox.innerHTML = "";
+
+      question.options.forEach(option => {
+        const button = document.createElement("div");
+        button.className = `option ${option.color}`;
+        button.textContent = option.text;
+        button.dataset.type = option.type;
+
+        if (answers[currentQuestion] === option.type) {
+          button.classList.add("selected");
+        }
+
+        button.addEventListener("click", () => {
+          answers[currentQuestion] = option.type;
+
+          document.querySelectorAll(".option").forEach(opt => {
+            opt.classList.remove("selected");
+          });
+
+          button.classList.add("selected");
+          nextButton.disabled = false;
+        });
+
+        optionsBox.appendChild(button);
+      });
+
+      nextButton.disabled = !answers[currentQuestion];
+      nextButton.textContent =
+        currentQuestion === questions.length - 1 ? "診断結果を見る" : "次へ";
+
+      backButton.style.visibility = currentQuestion === 0 ? "hidden" : "visible";
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (!answers[currentQuestion]) return;
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResult();
+      }
+    });
+
+    backButton.addEventListener("click", () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    function showResult() {
+      const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+
+      answers.forEach(type => {
+        counts[type]++;
+      });
+
+      let topType = "A";
+      let topCount = 0;
+
+      for (const type in counts) {
+        if (counts[type] > topCount) {
+          topType = type;
+          topCount = counts[type];
+        }
+      }
+
+      quizScreen.style.display = "none";
+      resultScreen.style.display = "block";
+
+      document.getElementById("resultType").innerHTML = results[topType].type;
+      document.getElementById("resultStrength").textContent = results[topType].strength;
+      document.getElementById("resultAdvice").textContent = results[topType].advice;
+      document.getElementById("resultAction").textContent = results[topType].action;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      answers.length = 0;
+
+      resultScreen.style.display = "none";
+      quizScreen.style.display = "block";
+
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
